@@ -115,7 +115,7 @@ public:
 
 
 	/**
-	* Returns true if this is the Html5 platform (PLATFORM_HTML5), returns false otherwise.
+	* Returns true if this runs in a web browser (PLATFORM_WASM, or PLATFORM_HTML5 in old engine versions), returns false otherwise.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Platform", Meta = (DisplayName = "Is Html5 Platform", Keywords = "compile export mode version type build platform"))
 	static bool Html5Platform();

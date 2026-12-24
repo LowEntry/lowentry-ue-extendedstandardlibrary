@@ -171,7 +171,7 @@ bool ULowEntryExtendedStandardLibrary::WithEditor()
 
 bool ULowEntryExtendedStandardLibrary::Html5Platform()
 {
-#if defined( PLATFORM_HTML5 ) && PLATFORM_HTML5
+#if (defined( PLATFORM_HTML5 ) && PLATFORM_HTML5) || (defined( PLATFORM_WASM ) && PLATFORM_WASM)
 	return true;
 #else
 	return false;
