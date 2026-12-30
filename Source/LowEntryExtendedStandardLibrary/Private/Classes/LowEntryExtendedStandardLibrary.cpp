@@ -512,6 +512,11 @@ void ULowEntryExtendedStandardLibrary::GetMaximumVolume(int32& Volume, bool& Suc
 
 void ULowEntryExtendedStandardLibrary::CreateObject(TSubclassOf<UObject> Class, UObject*& Object)
 {
+	Object = nullptr;
+	if (Class.Get() == nullptr)
+	{
+		return;
+	}
 	Object = NewObject<UObject>(reinterpret_cast<UObject*>(GetTransientPackage()), Class);
 }
 
@@ -1964,7 +1969,10 @@ UTexture2D* ULowEntryExtendedStandardLibrary::DataToTexture2D(int32 Width, int32
 #endif
 
 	void* TextureData = Texture2D->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
-	FMemory::Memcpy(TextureData, Src, Count);
+	const SIZE_T Size = static_cast<SIZE_T>(Width) * static_cast<SIZE_T>(Height) * sizeof(FColor);
+	const SIZE_T Used = FMath::Min(Size, Count);
+	FMemory::Memcpy(TextureData, Src, Used);
+	FMemory::Memzero(static_cast<uint8*>(TextureData) + Used, Size - Used);
 	Texture2D->GetPlatformData()->Mips[0].BulkData.Unlock();
 
 	Texture2D->UpdateResource();
@@ -1988,7 +1996,10 @@ UTexture2D* ULowEntryExtendedStandardLibrary::DataToExistingTexture2D(UTexture2D
 #endif
 
 	void* TextureData = Texture2D->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
-	FMemory::Memcpy(TextureData, Src, Count);
+	const SIZE_T Size = static_cast<SIZE_T>(Width) * static_cast<SIZE_T>(Height) * sizeof(FColor);
+	const SIZE_T Used = FMath::Min(Size, Count);
+	FMemory::Memcpy(TextureData, Src, Used);
+	FMemory::Memzero(static_cast<uint8*>(TextureData) + Used, Size - Used);
 	Texture2D->GetPlatformData()->Mips[0].BulkData.Unlock();
 
 	Texture2D->UpdateResource();
@@ -2707,14 +2718,24 @@ void ULowEntryExtendedStandardLibrary::DateTime_FromUnixTimestamp(ULowEntryLong*
 }
 
 
+namespace
+{
+	/** Local time minus UTC time, in whole minutes, because the clock can move on between asking for both */
+	FTimespan GetLocalTimeOffset()
+	{
+		const FTimespan Offset = FDateTime::Now() - FDateTime::UtcNow();
+		return FTimespan::FromMinutes(FMath::RoundToDouble(Offset.GetTotalMinutes()));
+	}
+}
+
 void ULowEntryExtendedStandardLibrary::ConvertLocalDateToUtcDate(const FDateTime& Local, FDateTime& Utc)
 {
-	Utc = Local - (FDateTime::Now() - FDateTime::UtcNow());
+	Utc = Local - GetLocalTimeOffset();
 }
 
 void ULowEntryExtendedStandardLibrary::ConvertUtcDateToLocalDate(const FDateTime& Utc, FDateTime& Local)
 {
-	Local = Utc + (FDateTime::Now() - FDateTime::UtcNow());
+	Local = Utc + GetLocalTimeOffset();
 }
 
 
@@ -3329,6 +3350,21 @@ FString ULowEntryExtendedStandardLibrary::ReplaceCharactersExcept(const FString&
 }
 
 
+namespace
+{
+	/** Goes on after the given match. A match of nothing would be found again and again, so then it goes on one character later. Returns false at the end. */
+	bool ContinueAfterRegexMatch(FRegexMatcher& Matcher, const int32 Begin, const int32 End, const int32 Length)
+	{
+		const int32 Next = (End > Begin) ? End : (End + 1);
+		if (Next > Length)
+		{
+			return false;
+		}
+		Matcher.SetLimits(Next, Length);
+		return true;
+	}
+}
+
 bool ULowEntryExtendedStandardLibrary::RegexMatch(const FString& String, const FString& Pattern)
 {
 	FRegexPattern RegexPattern(Pattern);
@@ -3345,8 +3381,10 @@ int32 ULowEntryExtendedStandardLibrary::RegexCount(const FString& String, const 
 	while (RegexMatcher.FindNext())
 	{
 		Count++;
-		int32 e = RegexMatcher.GetMatchEnding();
-		RegexMatcher.SetLimits(e, Length);
+		if (!ContinueAfterRegexMatch(RegexMatcher, RegexMatcher.GetMatchBeginning(), RegexMatcher.GetMatchEnding(), Length))
+		{
+			break;
+		}
 	}
 	return Count;
 }
@@ -3396,7 +3434,10 @@ TArray<FLowEntryRegexMatch> ULowEntryExtendedStandardLibrary::RegexGetMatches(co
 		Match.CaptureGroups = CaptureGroups;
 		Matches.Add(Match);
 
-		RegexMatcher.SetLimits(e, Length);
+		if (!ContinueAfterRegexMatch(RegexMatcher, b, e, Length))
+		{
+			break;
+		}
 	}
 
 	return Matches;
@@ -3422,8 +3463,11 @@ FString ULowEntryExtendedStandardLibrary::RegexReplace(const FString& String, co
 		}
 		Result += Replacement;
 
-		RegexMatcher.SetLimits(e, Length);
 		LastMatchEnding = e;
+		if (!ContinueAfterRegexMatch(RegexMatcher, b, e, Length))
+		{
+			break;
+		}
 	}
 	for (int32 i = LastMatchEnding; i < Length; i++)
 	{
