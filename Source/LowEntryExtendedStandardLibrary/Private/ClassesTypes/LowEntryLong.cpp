@@ -47,6 +47,10 @@ void ULowEntryLong::SetBytes(const TArray<uint8>& ByteArray, int32 Index, int32 
 	{
 		Length = ByteArray.Num() - Index;
 	}
+	if (Length < 0)
+	{
+		Length = 0;
+	}
 
 	if (Length >= 8)
 	{
