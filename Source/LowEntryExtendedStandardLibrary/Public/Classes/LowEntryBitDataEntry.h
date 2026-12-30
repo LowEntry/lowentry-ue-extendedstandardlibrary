@@ -70,6 +70,8 @@ public:
 	UPROPERTY()
 	int32 IntegerValue;
 	UPROPERTY()
+	int32 BitCountValue;
+	UPROPERTY()
 	int64 LongValue;
 	UPROPERTY()
 	ULowEntryLong* LongBytesValue = nullptr;

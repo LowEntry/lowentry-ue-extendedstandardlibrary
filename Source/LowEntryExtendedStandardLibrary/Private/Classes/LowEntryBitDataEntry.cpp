@@ -228,7 +228,7 @@ ULowEntryBitDataEntry* ULowEntryBitDataEntry::CreateFromStringUtf8Array(const TA
 
 int32 ULowEntryBitDataEntry::GetBitCount()
 {
-	return IntegerValue;
+	return BitCountValue;
 }
 
 
@@ -254,7 +254,7 @@ void ULowEntryBitDataEntry::SetByteLeastSignificantBits(const uint8 Value, const
 {
 	Type = 12;
 	ByteValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 uint8 ULowEntryBitDataEntry::GetByteLeastSignificantBits()
 {
@@ -269,7 +269,7 @@ void ULowEntryBitDataEntry::SetByteMostSignificantBits(const uint8 Value, const 
 {
 	Type = 13;
 	ByteValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 uint8 ULowEntryBitDataEntry::GetByteMostSignificantBits()
 {
@@ -284,7 +284,7 @@ void ULowEntryBitDataEntry::SetIntegerLeastSignificantBits(const int32 Value, co
 {
 	Type = 14;
 	IntegerValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 int32 ULowEntryBitDataEntry::GetIntegerLeastSignificantBits()
 {
@@ -299,7 +299,7 @@ void ULowEntryBitDataEntry::SetIntegerMostSignificantBits(const int32 Value, con
 {
 	Type = 15;
 	IntegerValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 int32 ULowEntryBitDataEntry::GetIntegerMostSignificantBits()
 {
@@ -379,11 +379,11 @@ int32 ULowEntryBitDataEntry::GetPositiveInteger3()
 
 bool ULowEntryBitDataEntry::IsLong()
 {
-	return (Type == 11);
+	return (Type == 17);
 }
 void ULowEntryBitDataEntry::SetLong(const int64 Value)
 {
-	Type = 11;
+	Type = 17;
 	LongValue = Value;
 }
 int64 ULowEntryBitDataEntry::GetLong()
@@ -500,7 +500,7 @@ void ULowEntryBitDataEntry::SetByteArrayLeastSignificantBits(const TArray<uint8>
 {
 	Type = 112;
 	ByteArrayValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 TArray<uint8> ULowEntryBitDataEntry::GetByteArrayLeastSignificantBits()
 {
@@ -515,7 +515,7 @@ void ULowEntryBitDataEntry::SetByteArrayMostSignificantBits(const TArray<uint8>&
 {
 	Type = 113;
 	ByteArrayValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 TArray<uint8> ULowEntryBitDataEntry::GetByteArrayMostSignificantBits()
 {
@@ -530,7 +530,7 @@ void ULowEntryBitDataEntry::SetIntegerArrayLeastSignificantBits(const TArray<int
 {
 	Type = 114;
 	IntegerArrayValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 TArray<int32> ULowEntryBitDataEntry::GetIntegerArrayLeastSignificantBits()
 {
@@ -545,7 +545,7 @@ void ULowEntryBitDataEntry::SetIntegerArrayMostSignificantBits(const TArray<int3
 {
 	Type = 115;
 	IntegerArrayValue = Value;
-	IntegerValue = BitCount;
+	BitCountValue = BitCount;
 }
 TArray<int32> ULowEntryBitDataEntry::GetIntegerArrayMostSignificantBits()
 {
@@ -625,11 +625,11 @@ TArray<int32> ULowEntryBitDataEntry::GetPositiveInteger3Array()
 
 bool ULowEntryBitDataEntry::IsLongArray()
 {
-	return (Type == 111);
+	return (Type == 117);
 }
 void ULowEntryBitDataEntry::SetLongArray(const TArray<int64>& Value)
 {
-	Type = 111;
+	Type = 117;
 	LongArrayValue = Value;
 }
 TArray<int64> ULowEntryBitDataEntry::GetLongArray()

@@ -63,7 +63,7 @@ int32 ULowEntryByteDataReader::GetPosition()
 
 void ULowEntryByteDataReader::SetPosition(const int32 Position_)
 {
-	Position = Position_;
+	Position = FMath::Max(0, Position_);
 }
 
 void ULowEntryByteDataReader::Reset()

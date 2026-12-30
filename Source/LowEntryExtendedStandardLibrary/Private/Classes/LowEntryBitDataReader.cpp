@@ -201,7 +201,12 @@ uint8 ULowEntryBitDataReader::GetPartialRawByte(int32 Bits)
 	uint8 b = ((CurrentByte >> CurrentBytePosition) & mask[8 - CurrentBytePosition]);
 	CurrentBytePosition += Bits;
 
-	if (CurrentBytePosition >= 8)
+	if (CurrentBytePosition == 8)
+	{
+		// the byte has been read completely, the next one isn't needed yet
+		CurrentBytePosition = 0;
+	}
+	else if (CurrentBytePosition > 8)
 	{
 		int32 pos = GetAndIncreasePosition(1);
 		if (Bytes.Num() <= pos)
@@ -216,16 +221,7 @@ uint8 ULowEntryBitDataReader::GetPartialRawByte(int32 Bits)
 		}
 		CurrentByte = Bytes[pos];
 		CurrentBytePosition -= 8;
-
-		if (CurrentBytePosition != 0)
-		{
-			b = ((b | (CurrentByte << (Bits - CurrentBytePosition))) & mask[Bits]);
-			if (mostSignificantBits)
-			{
-				return (b << (8 - Bits));
-			}
-			return b;
-		}
+		b = (b | (CurrentByte << (Bits - CurrentBytePosition)));
 	}
 	b = (b & mask[Bits]);
 	if (mostSignificantBits)
